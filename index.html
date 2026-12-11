@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATCHARAP | Premium Matcha & Coffee Fusion</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="js/tailwind-config.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-cream text-coffee-600 font-sans antialiased selection:bg-matcha-100 selection:text-matcha-900 flex flex-col min-h-screen">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-24 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-40 glass-nav border-b border-matcha-100/60 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <button onclick="navigateTo('home')" class="flex items-center gap-2 group text-left">
+                    <div class="w-10 h-10 rounded-full bg-matcha-600 flex items-center justify-center text-cream shadow-md group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-leaf text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="font-serif text-2xl font-bold tracking-wider text-matcha-600 block leading-none">MATCHA<span class="text-coffee-500">RAP</span></span>
+                        <span class="text-[9px] tracking-widest uppercase font-semibold text-coffee-400 block mt-0.5">Uji & Espresso Fusion</span>
+                    </div>
+                </button>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-8 font-medium text-sm">
+                    <button onclick="navigateTo('home')" id="nav-home" class="nav-btn text-matcha-600 font-semibold transition-colors py-1">Home</button>
+                    <button onclick="navigateTo('products')" id="nav-products" class="nav-btn text-coffee-500 hover:text-matcha-600 transition-colors py-1">Menu & Shop</button>
+                    <button onclick="navigateTo('about')" id="nav-about" class="nav-btn text-coffee-500 hover:text-matcha-600 transition-colors py-1">About us</button>
+                    <button onclick="navigateTo('contact')" id="nav-contact" class="nav-btn text-coffee-500 hover:text-matcha-600 transition-colors py-1">Contact Us</button>
+                </nav>
+
+                <!-- Right Icons -->
+                <div class="flex items-center space-x-3 sm:space-x-4">
+                    <!-- Wishlist Counter -->
+                    <button onclick="filterWishlist()" class="relative p-2 text-coffee-500 hover:text-matcha-600 transition" title="View Wishlist">
+                        <i class="fa-regular fa-heart text-xl"></i>
+                        <span id="wishlist-badge" class="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center transform translate-x-1 -translate-y-1 scale-0 transition-transform duration-200">0</span>
+                    </button>
+
+                    <!-- Cart Icon -->
+                    <button onclick="navigateTo('cart')" class="relative p-2 text-coffee-500 hover:text-matcha-600 transition" aria-label="Shopping Cart">
+                        <i class="fa-solid fa-basket-shopping text-xl"></i>
+                        <span id="cart-count-badge" class="absolute top-0 right-0 bg-matcha-600 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center transform translate-x-1 -translate-y-1 scale-0 transition-transform duration-200">0</span>
+                    </button>
+
+                    <!-- Account (Login / Dashboard) -->
+                    <a id="account-btn" href="login.php" class="hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl bg-matcha-600 hover:bg-matcha-700 text-white text-xs font-semibold transition">
+                        <i class="fa-solid fa-user"></i> <span id="account-label">Log in</span>
+                    </a>
+
+                    <!-- Mobile Menu Trigger -->
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 text-coffee-600 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <div id="mobile-menu" class="hidden md:hidden bg-cream border-b border-matcha-100 px-6 py-4 space-y-3 shadow-xl">
+            <button onclick="navigateTo('home'); toggleMobileMenu()" class="block w-full text-left py-2 font-medium text-coffee-600 hover:text-matcha-600">Home</button>
+            <button onclick="navigateTo('products'); toggleMobileMenu()" class="block w-full text-left py-2 font-medium text-coffee-600 hover:text-matcha-600">Menu & Shop</button>
+            <button onclick="navigateTo('about'); toggleMobileMenu()" class="block w-full text-left py-2 font-medium text-coffee-600 hover:text-matcha-600">About us</button>
+            <button onclick="navigateTo('contact'); toggleMobileMenu()" class="block w-full text-left py-2 font-medium text-coffee-600 hover:text-matcha-600">Contact Us</button>
+            <a id="account-btn-mobile" href="login.php" class="block w-full text-left py-2 font-semibold text-matcha-600">Log in / Sign up</a>
+        </div>
+    </header>
+
+    <!-- MAIN SPA VIEWS -->
+    <main class="flex-grow">
+        
+        <!-- 1. HOME VIEW -->
+        <section id="view-home" class="page-view animate-fade-in">
+            <!-- Hero Banner -->
+            <div class="relative min-h-[82vh] flex items-center bg-cover bg-center overflow-hidden" style="background-image: url('https://i.pinimg.com/736x/ac/cd/68/accd6821ced01140cb198b829b20a457.jpg');">
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-cream">
+                    <div class="max-w-2xl space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-matcha-500/30 border border-matcha-300/30 text-matcha-100 text-xs tracking-wider uppercase font-semibold backdrop-blur-sm">
+                            <i class="fa-solid fa-seedling"></i> Pure Matcha × Specialty Coffee
+                        </div>
+                        <h1 class="font-serif text-4xl sm:text-6xl font-bold leading-tight tracking-wide">
+                            Matcha Meets <span class="text-matcha-200 italic">Masarap.</span>
+                        </h1>
+                        <p class="text-base sm:text-lg text-cream/90 font-light leading-relaxed">
+                            The greener, The healthier
+                        </p>
+                        <div class="flex flex-wrap gap-4 pt-2">
+                            <button onclick="navigateTo('products')" class="px-8 py-4 bg-matcha-600 hover:bg-matcha-500 text-cream font-semibold rounded-xl shadow-lg hover:shadow-matcha-600/30 transition duration-300 flex items-center gap-2">
+                                Order Online <i class="fa-solid fa-arrow-right text-xs"></i>
+                            </button>
+                            <button onclick="navigateTo('about')" class="px-8 py-4 bg-cream/10 hover:bg-cream/20 border border-cream/30 text-cream font-semibold rounded-xl backdrop-blur-sm transition duration-300">
+                                Discover Story
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Value Highlights -->
+            <div class="py-14 bg-white border-b border-matcha-100">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                        <div class="p-6 rounded-2xl bg-cream/60 border border-matcha-100/80">
+                            <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-matcha-100 text-matcha-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-leaf"></i>
+                            </div>
+                            <h3 class="font-serif font-bold text-coffee-600 mb-1">100% Ceremonial Uji</h3>
+                            <p class="text-xs text-coffee-400">First-harvest shade-grown green tea ground on stone mills.</p>
+                        </div>
+                        <div class="p-6 rounded-2xl bg-cream/60 border border-matcha-100/80">
+                            <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-coffee-100 text-coffee-500 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-mug-hot"></i>
+                            </div>
+                            <h3 class="font-serif font-bold text-coffee-600 mb-1">Micro-Roast Espresso</h3>
+                            <p class="text-xs text-coffee-400">Single-origin beans custom roasted to pair with matcha creaminess.</p>
+                        </div>
+                        <div class="p-6 rounded-2xl bg-cream/60 border border-matcha-100/80">
+                            <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-matcha-100 text-matcha-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-cookie-bite"></i>
+                            </div>
+                            <h3 class="font-serif font-bold text-coffee-600 mb-1">Daily Handbaked Treats</h3>
+                            <p class="text-xs text-coffee-400">Flaky croissants, burnt cheesecakes, and matcha glazed pastries.</p>
+                        </div>
+                        <div class="p-6 rounded-2xl bg-cream/60 border border-matcha-100/80">
+                            <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-coffee-100 text-coffee-500 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-truck-fast"></i>
+                            </div>
+                            <h3 class="font-serif font-bold text-coffee-600 mb-1">Fresh Dispatch</h3>
+                            <p class="text-xs text-coffee-400">Temperature-controlled express delivery straight to your door.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Products -->
+            <div class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+                    <div>
+                        <span class="text-matcha-600 font-semibold tracking-wider uppercase text-xs">Chef Specials</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-coffee-600 mt-1">Best-Selling Fusions</h2>
+                    </div>
+                    <button onclick="navigateTo('products')" class="mt-4 md:mt-0 text-matcha-600 hover:text-matcha-700 font-semibold text-sm flex items-center gap-1 group">
+                        Browse Full Menu <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+
+                <div id="home-featured-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Dynamic rendering -->
+                </div>
+            </div>
+
+            <!-- Promo Banner -->
+            <div class="bg-matcha-600 text-cream py-16 relative overflow-hidden my-6">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-8">
+                    <div class="max-w-xl space-y-3 text-center md:text-left">
+                        <span class="bg-matcha-500 text-cream px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Limited Offer</span>
+                        <h2 class="font-serif text-3xl font-bold">Use Code 'MATCHA10' for 10% Off</h2>
+                        <p class="text-matcha-100 text-sm">Experience your first taste of authentic Kyoto matcha and artisan espresso blends at a special price.</p>
+                    </div>
+                    <button onclick="navigateTo('products')" class="px-8 py-3.5 bg-cream text-matcha-700 font-bold rounded-xl shadow-lg hover:bg-matcha-50 transition">
+                        Claim Discount Now
+                    </button>
+                </div>
+            </div>
+
+            <!-- Customer Reviews Section -->
+            <div class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-xl mx-auto mb-12">
+                    <span class="text-matcha-600 text-xs font-semibold uppercase tracking-widest">Testimonials</span>
+                    <h2 class="font-serif text-3xl font-bold text-coffee-600 mt-1">Loved by Tea & Coffee Drinkers</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-white p-8 rounded-2xl border border-matcha-100 shadow-sm space-y-4">
+                        <div class="text-amber-400 text-sm">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="text-coffee-500 italic text-sm">"The Matcha Espresso Fusion has the ideal contrast between bittersweet coffee and creamy ceremonial matcha."</p>
+                        <div class="flex items-center gap-3 pt-2">
+                            <div class="w-10 h-10 rounded-full bg-matcha-100 flex items-center justify-center font-bold text-matcha-700">AM</div>
+                            <div>
+                                <h4 class="font-semibold text-sm text-coffee-600">Angela M.</h4>
+                                <p class="text-xs text-coffee-400">Verified Buyer</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-8 rounded-2xl border border-matcha-100 shadow-sm space-y-4">
+                        <div class="text-amber-400 text-sm">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="text-coffee-500 italic text-sm">"The Basque Burnt Cheesecake is melted perfection. Rich matcha aroma in every bite!"</p>
+                        <div class="flex items-center gap-3 pt-2">
+                            <div class="w-10 h-10 rounded-full bg-coffee-100 flex items-center justify-center font-bold text-coffee-600">JR</div>
+                            <div>
+                                <h4 class="font-semibold text-sm text-coffee-600">Justin R.</h4>
+                                <p class="text-xs text-coffee-400">Verified Buyer</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-8 rounded-2xl border border-matcha-100 shadow-sm space-y-4">
+                        <div class="text-amber-400 text-sm">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="text-coffee-500 italic text-sm">"Quick delivery, immaculate packaging, and super smooth Strawberry Matcha Cloud drink."</p>
+                        <div class="flex items-center gap-3 pt-2">
+                            <div class="w-10 h-10 rounded-full bg-matcha-100 flex items-center justify-center font-bold text-matcha-700">CS</div>
+                            <div>
+                                <h4 class="font-semibold text-sm text-coffee-600">Carla S.</h4>
+                                <p class="text-xs text-coffee-400">Verified Buyer</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Newsletter Signup -->
+            <div class="bg-coffee-600 text-cream py-16">
+                <div class="max-w-3xl mx-auto px-4 text-center space-y-4">
+                    <i class="fa-regular fa-paper-plane text-3xl text-matcha-200"></i>
+                    <h2 class="font-serif text-3xl font-bold">Stay Whisked & Updated</h2>
+                    <p class="text-coffee-100 text-sm">Subscribe to receive secret recipes, seasonal batch releases, and exclusive promos.</p>
+                    <form onsubmit="handleNewsletter(event)" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto pt-2">
+                        <input type="email" required pattern="[A-Za-z0-9._%+\-]+@[Gg][Mm][Aa][Ii][Ll]\.[Cc][Oo][Mm]" title="Only @gmail.com email addresses are allowed." placeholder="Enter your email address" class="px-4 py-3 rounded-xl bg-white text-coffee-600 text-sm focus:outline-none flex-grow">
+                        <button type="submit" class="px-6 py-3 bg-matcha-600 hover:bg-matcha-500 text-white font-bold rounded-xl text-sm transition">
+                            Subscribe
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. PRODUCTS / CATALOG VIEW -->
+        <section id="view-products" class="page-view hidden py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                    <h1 class="font-serif text-3xl sm:text-4xl font-bold text-coffee-600">Menu & Catalog</h1>
+                    <p class="text-xs sm:text-sm text-coffee-400 mt-1">Explore our Kyoto matcha beverages, espresso blends, and bakery treats.</p>
+                </div>
+                <!-- Search & Filters -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-coffee-300 text-xs"></i>
+                        <input type="text" id="catalog-search" oninput="applyCatalogFilters()" placeholder="Search matcha, latte, croissant..." class="pl-9 pr-4 py-2.5 bg-white border border-coffee-100 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-matcha-500 w-full sm:w-60">
+                    </div>
+                    <select id="catalog-sort" onchange="applyCatalogFilters()" class="bg-white border border-coffee-100 rounded-xl px-3 py-2.5 text-xs text-coffee-600 focus:outline-none focus:ring-2 focus:ring-matcha-500">
+                        <option value="popular">Most Popular</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="rating">Highest Rated</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Categories & Price Slider -->
+            <div class="bg-white p-4 rounded-2xl border border-matcha-100 mb-8 space-y-4">
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                    <button onclick="setCategoryFilter('all')" class="cat-btn active px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap bg-matcha-600 text-white" data-cat="all">All Items</button>
+                    <button onclick="setCategoryFilter('Matcha Drinks')" class="cat-btn px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap bg-cream text-coffee-600 border border-coffee-100 hover:bg-matcha-50" data-cat="Matcha Drinks">Matcha Drinks</button>
+                    <button onclick="setCategoryFilter('Coffee Fusions')" class="cat-btn px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap bg-cream text-coffee-600 border border-coffee-100 hover:bg-matcha-50" data-cat="Coffee Fusions">Coffee Fusions</button>
+                    <button onclick="setCategoryFilter('Matcha Pastries')" class="cat-btn px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap bg-cream text-coffee-600 border border-coffee-100 hover:bg-matcha-50" data-cat="Matcha Pastries">Matcha Pastries</button>
+<button onclick="setCategoryFilter('Matcha Desserts')" class="cat-btn px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap bg-cream text-coffee-600 border border-coffee-100 hover:bg-matcha-50" data-cat="Matcha Desserts">Matcha Desserts</button>
+                    <button onclick="setCategoryFilter('Wholesale/Packs')" class="cat-btn px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap bg-cream text-coffee-600 border border-coffee-100 hover:bg-matcha-50" data-cat="Wholesale/Packs">Wholesale/Packs</button>
+                </div>
+                <div class="flex items-center gap-4 text-xs pt-2 border-t border-coffee-50">
+                    <span class="font-semibold text-coffee-600">Max Price: <span id="price-range-val" class="text-matcha-600 font-bold">₱600</span></span>
+                    <input type="range" id="price-range" min="100" max="600" step="20" value="600" oninput="applyCatalogFilters()" class="w-48 accent-matcha-600">
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div id="catalog-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Rendered dynamically -->
+            </div>
+
+            <div id="no-products-msg" class="hidden py-16 text-center text-coffee-400">
+                <i class="fa-solid fa-mug-saucer text-4xl mb-3 text-coffee-200"></i>
+                <p class="text-sm font-medium">No items match your criteria.</p>
+                <button onclick="resetFilters()" class="mt-2 text-xs text-matcha-600 underline font-semibold">Reset filters</button>
+            </div>
+        </section>
+
+        <!-- 3. PRODUCT DETAILS VIEW -->
+        <section id="view-product-detail" class="page-view hidden py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
+            <button onclick="navigateTo('products')" class="mb-6 text-xs font-semibold text-coffee-500 hover:text-matcha-600 flex items-center gap-2">
+                <i class="fa-solid fa-arrow-left"></i> Back to Catalog
+            </button>
+            <div id="product-detail-container" class="bg-white rounded-3xl border border-matcha-100 p-6 sm:p-10 shadow-sm">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <!-- 4. CART & CHECKOUT VIEW -->
+        <section id="view-cart" class="page-view hidden py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
+            <h1 class="font-serif text-3xl font-bold text-coffee-600 mb-8">Your Order Basket</h1>
+
+            <div id="cart-empty-state" class="hidden text-center py-20 bg-white rounded-3xl border border-matcha-100">
+                <div class="w-16 h-16 bg-matcha-100 text-matcha-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">
+                    <i class="fa-solid fa-basket-shopping"></i>
+                </div>
+                <h3 class="text-lg font-bold text-coffee-600 mb-1">Your basket is empty</h3>
+                <p class="text-coffee-400 text-xs mb-6">Explore our ceremonial drinks and matcha pastries.</p>
+                <button onclick="navigateTo('products')" class="px-6 py-3 bg-matcha-600 hover:bg-matcha-700 text-white rounded-xl text-xs font-semibold transition">
+                    Browse Menu
+                </button>
+            </div>
+
+            <div id="cart-main-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Items list -->
+                <div class="lg:col-span-8 space-y-4" id="cart-items-container">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Order summary -->
+                <div class="lg:col-span-4">
+                    <div class="bg-white p-6 rounded-3xl border border-matcha-100 shadow-sm sticky top-28 space-y-5">
+                        <h3 class="font-serif text-lg font-bold text-coffee-600 pb-3 border-b border-coffee-50">Summary</h3>
+                        
+                        <!-- Promo Code -->
+                        <div class="flex gap-2">
+                            <input type="text" id="promo-input" placeholder="Promo (MATCHA10)" class="uppercase bg-cream border border-coffee-100 rounded-xl px-3 py-2 text-xs w-full focus:outline-none focus:ring-2 focus:ring-matcha-500">
+                            <button onclick="applyPromoCode()" class="px-4 py-2 bg-coffee-600 hover:bg-coffee-700 text-white text-xs font-semibold rounded-xl transition">Apply</button>
+                        </div>
+                        <p id="promo-msg" class="text-[11px] hidden"></p>
+
+                        <div class="space-y-2.5 text-xs text-coffee-500">
+                            <div class="flex justify-between">
+                                <span>Subtotal</span>
+                                <span id="cart-subtotal" class="font-semibold text-coffee-600">₱0.00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Estimated Shipping</span>
+                                <span id="cart-shipping" class="font-semibold text-coffee-600">₱0.00</span>
+                            </div>
+                            <div id="cart-discount-row" class="flex justify-between text-matcha-600 font-semibold hidden">
+                                <span>Discount</span>
+                                <span id="cart-discount">-₱0.00</span>
+                            </div>
+                            <div class="border-t border-coffee-50 pt-3 flex justify-between text-sm font-bold text-coffee-600">
+                                <span>Total</span>
+                                <span id="cart-total" class="text-matcha-600 text-base">₱0.00</span>
+                            </div>
+                        </div>
+
+                        <button onclick="openCheckoutModal()" class="w-full py-3.5 bg-matcha-600 hover:bg-matcha-700 text-white font-bold rounded-xl shadow-md transition duration-200 flex items-center justify-center gap-2 text-xs">
+                            Proceed to Checkout <i class="fa-solid fa-lock text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. ABOUT US VIEW -->
+        <section id="view-about" class="page-view hidden py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-matcha-600 uppercase tracking-widest text-xs font-semibold">Our Heritage</span>
+                <h1 class="font-serif text-4xl font-bold text-coffee-600 mt-2">The Story of MATCHARAP</h1>
+                <p class="text-coffee-400 mt-3 text-sm leading-relaxed">
+                    Connecting Japanese traditional tea mastery with Filipino 'Masarap' (delicious) culinary passion.
+                </p>
+            </div>
+
+            <!-- Image Banner -->
+            <div class="relative h-80 rounded-3xl overflow-hidden mb-12 shadow-md">
+                <img src="Matcha and Coffee Café Still Life.png" alt="Matcha Plantation Uji" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-matcha-900/80 via-transparent to-transparent flex items-end p-8">
+                    <p class="text-cream text-lg font-serif italic max-w-xl">
+                        "First harvest Uji green tea leaves whisked to vibrant perfection."
+                    </p>
+                </div>
+            </div>
+
+            <!-- Pillars -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                <div class="bg-white p-6 rounded-2xl border border-matcha-100 space-y-2">
+                    <h3 class="font-serif text-lg font-bold text-matcha-600">1. Direct Farm Sourcing</h3>
+                    <p class="text-xs text-coffee-400 leading-relaxed">We source directly from heritage tea estates in Uji, Kyoto. Leaves are shade-grown for 20+ days for high l-theanine and vibrant green hue.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-matcha-100 space-y-2">
+                    <h3 class="font-serif text-lg font-bold text-matcha-600">2. Specialty Espresso Craft</h3>
+                    <p class="text-xs text-coffee-400 leading-relaxed">Our arabica espresso beans are roasted in small batches to complement matcha without overpowering its delicate umami notes.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-matcha-100 space-y-2">
+                    <h3 class="font-serif text-lg font-bold text-matcha-600">3. Everyday Warmth</h3>
+                    <p class="text-xs text-coffee-400 leading-relaxed">We aim to bring approachable luxury to everyday routines with handcrafted sips and freshly baked treats.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. CONTACT US VIEW -->
+        <section id="view-contact" class="page-view hidden py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <h1 class="font-serif text-3xl sm:text-4xl font-bold text-coffee-600">Get in Touch</h1>
+                <p class="text-coffee-400 text-xs mt-2">Questions about catering, orders, or our matcha sourcing? Reach out!</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Form -->
+                <div class="lg:col-span-7 bg-white p-8 rounded-3xl border border-matcha-100 shadow-sm">
+                    <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-coffee-600 mb-1">Full Name</label>
+                                <input type="text" required placeholder="Juana Dela Cruz" class="w-full px-3.5 py-2.5 bg-cream border border-coffee-100 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-matcha-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-coffee-600 mb-1">Email Address</label>
+                                <input type="email" required pattern="[A-Za-z0-9._%+\-]+@[Gg][Mm][Aa][Ii][Ll]\.[Cc][Oo][Mm]" title="Only @gmail.com email addresses are allowed." placeholder="juana@gmail.com" class="w-full px-3.5 py-2.5 bg-cream border border-coffee-100 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-matcha-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-coffee-600 mb-1">Subject</label>
+                            <input type="text" required placeholder="Order inquiry / Catering" class="w-full px-3.5 py-2.5 bg-cream border border-coffee-100 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-matcha-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-coffee-600 mb-1">Message</label>
+                            <textarea rows="4" required placeholder="How can we assist you today?" class="w-full px-3.5 py-2.5 bg-cream border border-coffee-100 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-matcha-500"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-matcha-600 hover:bg-matcha-700 text-white font-bold rounded-xl text-xs transition shadow-md">
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Cafe Info & FAQ -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-matcha-900 text-cream p-6 sm:p-8 rounded-3xl space-y-4">
+                        <h3 class="font-serif text-xl font-bold text-matcha-200">Flagship Cafe</h3>
+                        <div class="space-y-3 text-xs text-cream/90">
+                            <p class="flex items-start gap-2.5"><i class="fa-solid fa-location-dot mt-0.5 text-matcha-300"></i> 123 Matcha Lane, Davao City, Philippines</p>
+                            <p class="flex items-center gap-2.5"><i class="fa-solid fa-clock text-matcha-300"></i> Mon - Sun: 7:00 AM - 9:00 PM</p>
+                            <p class="flex items-center gap-2.5"><i class="fa-solid fa-phone text-matcha-300"></i> +63 (02) 8888-MATCH</p>
+                            <p class="flex items-center gap-2.5"><i class="fa-solid fa-envelope text-matcha-300"></i> hello@matcharap.ph</p>
+                        </div>
+                    </div>
+
+                    <!-- FAQ -->
+                    <div class="bg-white p-6 rounded-3xl border border-matcha-100 space-y-3">
+                        <h4 class="font-serif font-bold text-coffee-600 text-sm">Frequently Asked Questions</h4>
+                        <details class="group border-b border-coffee-50 pb-2">
+                            <summary class="cursor-pointer font-semibold text-xs text-coffee-600 flex justify-between items-center py-1">
+                                Are plant-based milk options available?
+                                <i class="fa-solid fa-chevron-down text-[10px] group-open:rotate-180 transition"></i>
+                            </summary>
+                            <p class="text-xs text-coffee-400 mt-1.5">Yes! All beverages can be customized with Oat Milk or Almond Milk.</p>
+                        </details>
+                        <details class="group border-b border-coffee-50 pb-2">
+                            <summary class="cursor-pointer font-semibold text-xs text-coffee-600 flex justify-between items-center py-1">
+                                How fast is local express delivery?
+                                <i class="fa-solid fa-chevron-down text-[10px] group-open:rotate-180 transition"></i>
+                            </summary>
+                            <p class="text-xs text-coffee-400 mt-1.5">Orders placed within Metro Manila are dispatched within 45 to 60 minutes in thermal containers.</p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- QUICK VIEW MODAL -->
+    <div id="quick-view-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white max-w-2xl w-full rounded-3xl shadow-2xl p-6 relative animate-fade-in max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuickViewModal()" class="absolute top-4 right-4 text-coffee-300 hover:text-coffee-600">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div id="quick-view-content" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <!-- Dynamically Populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- CHECKOUT MODAL -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white max-w-lg w-full rounded-3xl shadow-2xl p-6 sm:p-8 overflow-y-auto max-h-[90vh] relative animate-fade-in">
+            <button onclick="closeCheckoutModal()" class="absolute top-5 right-5 text-coffee-300 hover:text-coffee-600">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <h2 class="font-serif text-2xl font-bold text-coffee-600 mb-1">Checkout & Delivery</h2>
+            <p class="text-xs text-coffee-400 mb-6">Enter your details to finalize your order dispatch.</p>
+
+            <form id="checkout-form" onsubmit="processOrder(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-coffee-600 mb-1">Full Name</label>
+                    <input type="text" required id="chk-name" placeholder="Juana Dela Cruz" class="w-full px-3.5 py-2.5 bg-cream border border-coffee-100 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-matcha-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-coffee-600 mb-1">Phone Number</label>
+                        <input type="tel" required id="chk-phone" placeholder="0917 123 4567" class="w-full px-3.5 py-2.5 bg-cream border border-coffee-100 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-matcha-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-coffee-600 mb-1">Payment Method</label>
+                        <select id="chk-payment" class="w-full px-3.5 py-2.5 bg-cream border border-coffee-100 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-matcha-500">
+                            <option value="GCash / Maya">GCash / Maya</option>
+                            <option value="Credit / Debit Card">Credit Card</option>
+                            <option value="Cash on Delivery">Cash on Delivery</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-coffee-600 mb-1">Delivery Address</label>
+                    <textarea required id="chk-address" rows="2" placeholder="House/Unit No., Street, Barangay, City" class="w-full px-3.5 py-2.5 bg-cream border border-coffee-100 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-matcha-500"></textarea>
+                </div>
+
+                <div class="bg-matcha-50 border border-matcha-100 rounded-2xl p-4 text-xs space-y-1">
+                    <div class="flex justify-between font-bold text-matcha-800">
+                        <span>Total Payable:</span>
+                        <span id="modal-checkout-total">₱0.00</span>
+                    </div>
+                    <p class="text-[10px] text-matcha-600">Includes taxes & estimated local express dispatch.</p>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 bg-matcha-600 hover:bg-matcha-700 text-white font-bold rounded-xl transition shadow-md text-xs">
+                    Place Order Now
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ORDER RECEIPT MODAL -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white max-w-md w-full rounded-3xl shadow-2xl p-6 text-center space-y-4">
+            <div class="w-14 h-14 bg-matcha-100 text-matcha-600 rounded-full flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h2 class="font-serif text-2xl font-bold text-coffee-600">Order Confirmed!</h2>
+            <p class="text-xs text-coffee-400">Thank you! Your MATCHARAP treats are being prepared with love.</p>
+            
+            <div id="receipt-details" class="bg-cream p-4 rounded-2xl text-left text-xs space-y-2 text-coffee-600 border border-coffee-100">
+                <!-- Dynamic Content -->
+            </div>
+
+            <button onclick="closeReceiptModal()" class="w-full py-3 bg-matcha-600 hover:bg-matcha-700 text-white font-bold rounded-xl text-xs transition">
+                Back to Menu
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-coffee-700 text-cream/80 border-t border-coffee-600 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div class="space-y-3">
+                    <button onclick="navigateTo('home')" class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-full bg-matcha-500 text-cream flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-leaf"></i>
+                        </div>
+                        <span class="font-serif text-xl font-bold text-white tracking-wider">MATCHA<span class="text-coffee-200">RAP</span></span>
+                    </button>
+                    <p class="text-xs text-cream/70 leading-relaxed">
+                        Pure Kyoto Uji Matcha fused with specialty espresso & fresh daily bakes.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-serif text-white font-bold text-sm mb-3">Quick Links</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><button onclick="navigateTo('home')" class="hover:text-matcha-200 transition">Home</button></li>
+                        <li><button onclick="navigateTo('products')" class="hover:text-matcha-200 transition">Menu & Catalog</button></li>
+                        <li><button onclick="navigateTo('about')" class="hover:text-matcha-200 transition">About us</button></li>
+                        <li><button onclick="navigateTo('contact')" class="hover:text-matcha-200 transition">Contact Us</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-serif text-white font-bold text-sm mb-3">Categories</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><button onclick="navigateTo('products'); setCategoryFilter('Matcha Drinks')" class="hover:text-matcha-200 transition">Matcha Drinks</button></li>
+                        <li><button onclick="navigateTo('products'); setCategoryFilter('Coffee Fusions')" class="hover:text-matcha-200 transition">Coffee Fusions</button></li>
+                        <li><button onclick="navigateTo('products'); setCategoryFilter('Matcha Pastries')" class="hover:text-matcha-200 transition">Matcha Pastries</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-serif text-white font-bold text-sm mb-3">Follow Our Sips</h4>
+                    <div class="flex space-x-3 text-lg text-cream/80 mb-4">
+                        <a href="#" class="hover:text-matcha-200 transition" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="hover:text-matcha-200 transition" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="hover:text-matcha-200 transition" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                    </div>
+                    <p class="text-[11px] text-cream/60">© 2026 MATCHARAP Inc. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+<!-- JAVASCRIPT LOGIC -->
+<script src="js/app.js"></script>
+</body>
+</html>
